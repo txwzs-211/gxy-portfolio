@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { getProjectBySlug, getAdjacentProjects } from '../data/projects';
 import AssetGroup from './AssetGroup';
-import ScrollProgress from './ScrollProgress';
+import ChapterNav from './ChapterNav';
 
 // 单个成片：加载失败（远程 COS 不可达 / 格式不支持）时显示海报兜底，而不是黑屏
 function Film({ v, multi }) {
@@ -55,27 +55,6 @@ export default function ProjectDetail({ slug }) {
     return arr;
   }, [project]);
 
-  const [active, setActive] = useState('overview');
-
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => { if (en.isIntersecting) setActive(en.target.id); });
-      },
-      { rootMargin: '-25% 0px -65% 0px', threshold: 0 }
-    );
-    sections.forEach((s) => {
-      const el = document.getElementById(s.id);
-      if (el) obs.observe(el);
-    });
-    return () => obs.disconnect();
-  }, [sections]);
-
-  const jumpTo = (e, id) => {
-    e.preventDefault();
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   if (!project) {
     return (
       <div className="detail-notfound">
@@ -92,23 +71,7 @@ export default function ProjectDetail({ slug }) {
 
   return (
     <div className="detail-page">
-      <ScrollProgress />
-
-      <header className="detail-nav">
-        <a href="#/" className="detail-nav-back">← 全部作品</a>
-        <nav className="detail-nav-sections" aria-label="本页目录">
-          {sections.map((s) => (
-            <a
-              key={s.id}
-              href={`#${s.id}`}
-              className={active === s.id ? 'is-active' : ''}
-              onClick={(e) => jumpTo(e, s.id)}
-            >
-              {s.label}
-            </a>
-          ))}
-        </nav>
-      </header>
+      <ChapterNav sections={sections} />
 
       <article className="detail-container">
         {/* 概述 */}

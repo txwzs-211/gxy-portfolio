@@ -542,3 +542,141 @@ img, video {
 a.chip { text-decoration: none; cursor: pointer; transition: border-color .25s ease, color .25s ease; }
 a.chip:hover { border-color: var(--accent); color: var(--accent); }
 
+/* =====================================================================
+   详情页章节导航三件套（分段进度 / 胶囊小下拉 / 右侧刻度大目录）
+   替代原「横排文字 tab + 整页 2px 进度条」；结构见 ChapterNav.jsx
+   ===================================================================== */
+/* 底边交给分段进度条画，不再叠一条 1px 边框 */
+.detail-nav { border-bottom: none; }
+
+.detail-chapter { position: relative; margin-left: auto; z-index: 3; }
+.detail-chapter-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 7px 14px; border-radius: 999px; max-width: min(46ch, 60vw);
+  border: 1px solid var(--line); background: var(--panel);
+  color: var(--text); font: inherit; font-size: 12.5px; line-height: 1.2;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.detail-chapter-btn:hover { border-color: var(--line-hover); background: rgba(255,255,255,.045); }
+.detail-chapter-btn.is-open { border-color: rgba(167,139,250,.42); background: rgba(167,139,250,.10); }
+.detail-chapter-num {
+  flex-shrink: 0;
+  font-family: var(--font-mono); font-size: 11.5px;
+  letter-spacing: .06em; color: var(--accent);
+}
+.detail-chapter-num i { font-style: normal; color: var(--faint); margin: 0 1px; }
+.detail-chapter-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detail-chapter-caret { flex-shrink: 0; font-size: 10px; color: var(--muted); transition: transform .2s; }
+.detail-chapter-btn.is-open .detail-chapter-caret { transform: rotate(180deg); }
+
+/* 胶囊自己的小下拉：紧贴胶囊下方右对齐 */
+.detail-menu {
+  position: absolute; right: 0; top: calc(100% + 10px);
+  width: min(322px, calc(100vw - 28px));
+  max-height: 62vh; overflow-y: auto;
+  padding: 10px; border-radius: 16px;
+  background: rgba(16,14,28,.97); border: 1px solid var(--line);
+  box-shadow: 0 22px 64px rgba(0,0,0,.62);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(-6px) scale(.985); transform-origin: 100% 0;
+  transition: opacity .18s, transform .18s, visibility .18s;
+}
+.detail-menu.is-open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+.detail-menu .detail-toc-list a { padding: 8px 10px; font-size: 12.5px; gap: 10px; }
+.detail-menu .detail-toc-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 目录卡：桌面贴到右侧刻度轨左侧；窄屏（无刻度时）落在导航下方整宽 */
+.detail-toc {
+  position: fixed; z-index: 95;
+  left: 12px; right: 12px; top: 78px;
+  max-height: 72vh; overflow-y: auto;
+  padding: 14px; border-radius: 18px;
+  background: rgba(16,14,28,.97); border: 1px solid var(--line);
+  box-shadow: 0 24px 70px rgba(0,0,0,.6);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(-8px) scale(.985); transform-origin: 50% 0;
+  transition: opacity .18s, transform .18s, visibility .18s;
+}
+.detail-toc.is-open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+@media (min-width: 1180px) {
+  .detail-toc {
+    left: auto; right: 62px; top: 50%;
+    width: 320px; max-height: 68vh;
+    transform: translateY(calc(-50% - 8px)) scale(.985);
+    transform-origin: 100% 50%;
+  }
+  .detail-toc.is-open { transform: translateY(-50%); }
+}
+.detail-toc-title {
+  margin: 0 0 8px; padding: 0 8px 10px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; color: var(--faint);
+}
+.detail-toc-list { list-style: none; margin: 0; padding: 0; }
+.detail-toc-list a {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 9px 10px; border-radius: 10px;
+  font-size: 13px; color: var(--muted); text-decoration: none;
+  transition: background .18s, color .18s;
+}
+.detail-toc-list a:hover { background: rgba(255,255,255,.05); color: var(--text); }
+.detail-toc-list a.is-active { background: rgba(167,139,250,.12); color: var(--accent-soft); font-weight: 600; }
+.detail-toc-num { flex-shrink: 0; font-family: var(--font-mono); font-size: 11px; color: var(--faint); }
+.detail-toc-list a.is-active .detail-toc-num { color: var(--accent-soft); }
+.detail-toc-label { min-width: 0; }
+
+/* 分段进度：贴在导航下沿，每章一段 */
+.detail-progress {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; gap: 3px; padding: 0 clamp(16px, 4vw, 48px);
+}
+.detail-progress-seg { flex: 1 1 0; height: 2px; border-radius: 2px; overflow: hidden; background: rgba(240,238,248,.12); }
+.detail-progress-seg i {
+  display: block; height: 100%; background: var(--accent);
+  transform: scaleX(0); transform-origin: 0 50%;
+  box-shadow: 0 0 10px rgba(167,139,250,.5);
+}
+
+/* 右侧章节刻度 */
+.detail-rail {
+  position: fixed; right: 18px; top: 50%; transform: translateY(-50%);
+  z-index: 80; display: flex; flex-direction: column; align-items: flex-end; gap: 9px;
+}
+.detail-rail-item {
+  position: relative; width: 14px; height: 2px; padding: 0; border: 0;
+  border-radius: 2px; background: rgba(240,238,248,.3); cursor: pointer;
+  transition: width .25s, background .25s;
+}
+.detail-rail-item::before { content: ""; position: absolute; inset: -8px -6px; }
+.detail-rail-item::after {
+  content: attr(data-label);
+  position: absolute; right: calc(100% + 12px); top: 50%;
+  transform: translate(4px, -50%);
+  padding: 5px 9px; border-radius: 7px; white-space: nowrap;
+  background: rgba(16,14,28,.97); border: 1px solid var(--line);
+  font-size: 11px; color: var(--text);
+  opacity: 0; pointer-events: none;
+  transition: opacity .16s, transform .16s;
+}
+.detail-rail-item:hover::after { opacity: 1; transform: translate(0, -50%); }
+.detail-rail-item:hover { width: 22px; background: var(--text); }
+.detail-rail-item.is-active { width: 28px; background: var(--accent); box-shadow: 0 0 12px rgba(167,139,250,.5); }
+.detail-rail-item:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+@media (max-width: 1179.98px) { .detail-rail { display: none; } }
+@media (max-width: 560px) {
+  .detail-chapter-btn { padding: 7px 11px; gap: 8px; max-width: 62vw; }
+  .detail-chapter-name { font-size: 12px; }
+}
+
+/* 触屏：可点目标补到 44×44 最小热区 */
+@media (hover: none) {
+  .detail-chapter-btn { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-menu, .detail-toc, .detail-rail-item, .detail-chapter-caret { transition: none; }
+}
+
