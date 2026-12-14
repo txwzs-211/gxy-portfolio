@@ -38,10 +38,13 @@ skin.css — V3 视觉皮肤（荧光酸性绿 × 暖黑），对齐参考作品
 .sec-note { margin: 8px 0 0; font-size: 13px; color: var(--faint); }
 
 /* ---------------- 鎮诞鑳跺泭瀵艰埅 ---------------- */
-.hud-nav-wrap { position: fixed; top: 16px; left: 0; right: 0; z-index: 120; padding: 0 20px; pointer-events: none; }
+.hud-nav-wrap { position: fixed; top: 16px; left: 0; right: 0; z-index: 120;
+  /* 横向内边距与 .section 内容列对齐：窄屏跟 clamp，宽屏扣掉居中留白 */
+  padding: 0 calc(max(0px, (100vw - var(--max)) / 2) + clamp(20px, 4vw, 56px));
+  pointer-events: none; }
 .hud-nav {
   pointer-events: auto;
-  max-width: 1180px; margin: 0 auto;
+  max-width: var(--max); margin: 0 auto;
   display: flex; align-items: center; gap: 18px;
   padding: 8px 10px 8px 8px;
   border-radius: 999px;
@@ -79,7 +82,10 @@ skin.css — V3 视觉皮肤（荧光酸性绿 × 暖黑），对齐参考作品
 
 .hud-drawer {
   pointer-events: auto;
-  position: fixed; top: 76px; left: 20px; right: 20px;
+  position: fixed; top: 76px;
+  /* 与胶囊左右两端对齐 */
+  left: calc(max(0px, (100vw - var(--max)) / 2) + clamp(20px, 4vw, 56px));
+  right: calc(max(0px, (100vw - var(--max)) / 2) + clamp(20px, 4vw, 56px));
   display: flex; flex-direction: column; gap: 6px;
   padding: 16px; border-radius: 20px;
   background: rgba(12,15,9,.92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
@@ -605,7 +611,8 @@ a.chip:hover { border-color: var(--accent); color: var(--accent); }
   transition: opacity .18s, transform .18s, visibility .18s;
 }
 .detail-toc.is-open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
-@media (min-width: 1180px) {
+/* 刻度只在足够宽的屏上出现，否则会压到正文右边缘 */
+@media (min-width: 1280px) {
   .detail-toc {
     left: auto; right: 62px; top: 50%;
     width: 320px; max-height: 68vh;
@@ -669,7 +676,7 @@ a.chip:hover { border-color: var(--accent); color: var(--accent); }
 .detail-rail-item:hover { width: 22px; background: var(--text); }
 .detail-rail-item.is-active { width: 28px; background: var(--accent); box-shadow: 0 0 12px rgba(167,139,250,.5); }
 .detail-rail-item:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
-@media (max-width: 1179.98px) { .detail-rail { display: none; } }
+@media (max-width: 1279.98px) { .detail-rail { display: none; } }
 @media (max-width: 560px) {
   .detail-chapter-btn { padding: 7px 11px; gap: 8px; max-width: 62vw; }
   .detail-chapter-name { font-size: 12px; }
