@@ -6,8 +6,10 @@ import { useEffect, useRef } from 'react';
  * - 点遮罩关闭，点图片不关闭；支持新标签查看原图
  * list 为 null 时不渲染。
  */
-export default function Lightbox({ list, index, onClose, onPrev, onNext }) {
+export default function Lightbox({ list, index, onClose, onPrev, onNext, label }) {
   const touchX = useRef(null);
+  const rootRef = useRef(null);
+  const lastFocus = useRef(null);
 
   // 锁定背景滚动
   useEffect(() => {
@@ -17,13 +19,39 @@ export default function Lightbox({ list, index, onClose, onPrev, onNext }) {
     return () => { document.body.style.overflow = prevOverflow; };
   }, [list]);
 
-  // 键盘
+  // 焦点进出：打开时把焦点送进灯箱，关闭时还给刚才那张缩略图
+  useEffect(() => {
+    if (!list) return undefined;
+    lastFocus.current = document.activeElement;
+    const t = window.setTimeout(() => {
+      rootRef.current?.querySelector('.lightbox-close')?.focus({ preventScroll: true });
+    }, 0);
+    return () => {
+      window.clearTimeout(t);
+      lastFocus.current?.focus?.({ preventScroll: true });
+    };
+  }, [list]);
+
+  // 键盘：Esc 关闭、← → 切换、Tab 在灯箱内循环
   useEffect(() => {
     if (!list) return;
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
       else if (e.key === 'ArrowRight') onNext();
       else if (e.key === 'ArrowLeft') onPrev();
+      else if (e.key === 'Tab') {
+        const items = Array.from(
+          rootRef.current?.querySelectorAll('button, a[href]') || []
+        ).filter((el) => !el.disabled);
+        if (!items.length) return;
+        const i = items.indexOf(document.activeElement);
+        const next = e.shiftKey ? i - 1 : i + 1;
+        if (i === -1) { e.preventDefault(); items[0].focus(); return; }
+        if (next < 0 || next >= items.length) {
+          e.preventDefault();
+          items[(next + items.length) % items.length].focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -45,6 +73,8 @@ export default function Lightbox({ list, index, onClose, onPrev, onNext }) {
       className="lightbox"
       role="dialog"
       aria-modal="true"
+      aria-label={label ? `${label} · 大图浏览` : '大图浏览'}
+      ref={rootRef}
       onClick={onClose}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
@@ -56,7 +86,7 @@ export default function Lightbox({ list, index, onClose, onPrev, onNext }) {
       >‹</button>
 
       <figure className="lightbox-stage" onClick={(e) => e.stopPropagation()}>
-        <img src={src} alt={`资产图 ${index + 1}`} />
+        <img src={src} alt={`${label || '资产图'} · 第 ${index + 1} 张`} />
         <a className="lightbox-original" href={src} target="_blank" rel="noreferrer">
           查看原图 ↗
         </a>

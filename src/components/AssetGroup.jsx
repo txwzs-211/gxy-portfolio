@@ -27,7 +27,7 @@ function CharacterCard({ character }) {
           </button>
         ))}
       </div>
-      <Lightbox list={lb.list} index={lb.index} onClose={lb.close} onPrev={lb.prev} onNext={lb.next} />
+      <Lightbox list={lb.list} index={lb.index} onClose={lb.close} onPrev={lb.prev} onNext={lb.next} label={character.name} />
     </div>
   );
 }
@@ -61,7 +61,7 @@ export default function AssetGroup({ group }) {
         <CharacterCard character={ch} key={ch.name} />
       ))}
 
-      <Lightbox list={lb.list} index={lb.index} onClose={lb.close} onPrev={lb.prev} onNext={lb.next} />
+      <Lightbox list={lb.list} index={lb.index} onClose={lb.close} onPrev={lb.prev} onNext={lb.next} label={group.title} />
     </section>
   );
 }

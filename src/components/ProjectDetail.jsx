@@ -73,7 +73,7 @@ export default function ProjectDetail({ slug }) {
     <div className="detail-page">
       <ChapterNav sections={sections} />
 
-      <article className="detail-container">
+      <article className="detail-container" id="main" tabIndex={-1}>
         {/* 概述 */}
         <section id="overview" className="detail-hero">
           <p className="detail-eyebrow">

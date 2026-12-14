@@ -36,7 +36,7 @@ export default function Home() {
       <ScrollProgress />
       <Header />
 
-      <main>
+      <main id="main" tabIndex={-1}>
         <Hero />
         <About />
         <Projects />

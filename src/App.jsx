@@ -64,8 +64,20 @@ export default function App() {
   const page = route.name === 'work'
     ? <ProjectDetail slug={route.slug} />
     : <Home />;
+
+  // 跳转主内容：hash 路由站点里不能用 href="#main"（会被当成路由），
+  // 所以拦截默认行为，直接把焦点与滚动交给主内容容器。
+  const skipToMain = (e) => {
+    e.preventDefault();
+    const el = document.getElementById('main');
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ behavior: 'auto', block: 'start' });
+  };
+
   return (
     <>
+      <a className="skip-link" href="#main" onClick={skipToMain}>跳到主要内容</a>
       {page}
       <BackToTop />
     </>

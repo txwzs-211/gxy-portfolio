@@ -1,10 +1,25 @@
 import { projects, categories, countAssets, readyVideoCount } from '../data/projects';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
-/* bento 卡型循环：大横 / 高卡 / 中横，形成错落节奏 */
-const SIZE = ['lg', 'tall', 'md'];
+/* bento 跨度按该组实际分组件数分配：每行 7+5 或 5+7 交替，末位落一张通栏，
+   保证任何件数（1/2/3/4/5…）都不留半行空洞 */
+const SIZE = { lg: 'lg', sm: 'sm', wide: 'wide' };
 
-function BentoCell({ p, i }) {
+function layoutFor(n) {
+  if (!n) return [];
+  const out = [];
+  let i = 0;
+  let flip = false;
+  while (n - i >= 2) {
+    out.push(flip ? SIZE.sm : SIZE.lg, flip ? SIZE.lg : SIZE.sm);
+    i += 2;
+    flip = !flip;
+  }
+  if (i < n) out.push(SIZE.wide);
+  return out;
+}
+
+function BentoCell({ p, span }) {
   const total = (p.videos || []).length;
   const ready = readyVideoCount(p);
   const assetN = countAssets(p);
@@ -15,7 +30,7 @@ function BentoCell({ p, i }) {
 
   return (
     <a
-      className={`bento-cell bento-cell--${SIZE[i % SIZE.length]}`}
+      className={`bento-cell bento-cell--${span}`}
       href={`#/work/${p.slug}`}
     >
       <img className="bento-img" src={p.cover} alt={p.title} loading="lazy" />
@@ -54,7 +69,9 @@ export default function Projects() {
               <span className="bento-group-n">{list.length}</span>
             </div>
             <div className="bento-grid">
-              {list.map((p, i) => <BentoCell p={p} i={i} key={p.slug} />)}
+              {layoutFor(list.length).map((span, i) => (
+                <BentoCell p={list[i]} span={span} key={list[i].slug} />
+              ))}
             </div>
           </div>
         );
