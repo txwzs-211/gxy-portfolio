@@ -1,5 +1,6 @@
 import { projects, categories, countAssets, readyVideoCount } from '../data/projects';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+import { thumb } from '../lib/media';
 
 /* bento 跨度按该组实际分组件数分配：每行 7+5 或 5+7 交替，末位落一张通栏，
    保证任何件数（1/2/3/4/5…）都不留半行空洞 */
@@ -33,7 +34,7 @@ function BentoCell({ p, span }) {
       className={`bento-cell bento-cell--${span}`}
       href={`#/work/${p.slug}`}
     >
-      <img className="bento-img" src={p.cover} alt={p.title} loading="lazy" />
+      <img className="bento-img" src={thumb(p.cover)} alt={p.title} loading="lazy" draggable="false" />
       <div className="bento-veil"></div>
       <span className="bento-tag">{p.eyebrow.split(' / ')[0]}</span>
       <span className="bento-num">{p.num}</span>

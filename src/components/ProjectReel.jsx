@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { categories } from '../data/projects';
+import { thumb } from '../lib/media';
 
 /**
  * 首页底部项目轮播带：
@@ -105,7 +106,7 @@ export default function ProjectReel({ items }) {
       <div className="hero-x-track" ref={trackRef}>
         {doubled.map((p, i) => (
           <a className="hero-x-card" href={`#/work/${p.slug}`} key={i} aria-label={p.title} draggable="false">
-            <img src={p.cover} alt="" loading="lazy" draggable="false" />
+            <img src={thumb(p.cover)} alt="" loading="lazy" draggable="false" />
             <figcaption>{catOf(p.category)?.label}</figcaption>
           </a>
         ))}

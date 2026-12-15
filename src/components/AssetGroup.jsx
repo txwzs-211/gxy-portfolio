@@ -1,4 +1,5 @@
 import { useLightbox } from '../hooks/useLightbox';
+import { thumb, dimsOf } from '../lib/media';
 import Lightbox from './Lightbox';
 
 const KIND_LABEL = {
@@ -23,7 +24,7 @@ function CharacterCard({ character }) {
       <div className="asset-grid asset-grid--character">
         {imgs.map((src, i) => (
           <button className="asset-cell" key={src} onClick={() => lb.open(imgs, i)}>
-            <img src={src} alt={`${character.name} 视图 ${i + 1}`} loading="lazy" />
+            <img src={thumb(src)} {...dimsOf(src)} alt={`${character.name} 视图 ${i + 1}`} loading="lazy" />
           </button>
         ))}
       </div>
@@ -51,7 +52,7 @@ export default function AssetGroup({ group }) {
         <div className="asset-grid">
           {imgs.map((src, i) => (
             <button className="asset-cell" key={src} onClick={() => lb.open(imgs, i)}>
-              <img src={src} alt={`${group.title} ${i + 1}`} loading="lazy" />
+              <img src={thumb(src)} {...dimsOf(src)} alt={`${group.title} ${i + 1}`} loading="lazy" />
             </button>
           ))}
         </div>
