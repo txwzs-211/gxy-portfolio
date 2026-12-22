@@ -45,6 +45,7 @@ export const projects = [
     cover: '/assets/covers/nba-duel.webp',
     videos: [
       { label: 'NBA 巅峰对决动画 PV', duration: '00:44', src: 'https://portfolio-videos-1341078655.cos.ap-guangzhou.myqcloud.com/hero-reel.mp4', poster: '/assets/covers/nba-duel.webp' },
+      { label: '球员出场包装', duration: '00:29', src: 'https://portfolio-videos-1341078655.cos.ap-guangzhou.myqcloud.com/nba-player-intro.mp4', poster: '/assets/posters/nba-player-intro.webp' },
     ],
     steps: null,
     assetGroups: [
