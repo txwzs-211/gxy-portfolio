@@ -1,11 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getProjectBySlug, getAdjacentProjects } from '../data/projects';
+import { directorFor } from '../data/director';
+import { dimsOf, thumb } from '../lib/media';
 import AssetGroup from './AssetGroup';
 import ChapterNav from './ChapterNav';
+import DirectorSeat from './DirectorSeat';
 
-// 单个成片：加载失败（远程 COS 不可达 / 格式不支持）时显示海报兜底，而不是黑屏
+// 没有分段数据的成片：普通原生播放器，加载失败时显示海报兜底，而不是黑屏
 function Film({ v, multi }) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [v.src]);
 
   if (failed) {
     return (
@@ -42,32 +49,63 @@ function Film({ v, multi }) {
   );
 }
 
+/**
+ * 详情页统一阅读顺序：概述 → 导演席（成片 + 分段拆解）→ 我的贡献 → 制作流程 → 资产 → 项目切换
+ * 有视频才出成片，有 steps 才出流程，有 assetGroups 才出资产；目录只收录页面上真实存在的栏目。
+ */
 export default function ProjectDetail({ slug }) {
   const project = getProjectBySlug(slug);
   const { prev, next } = getAdjacentProjects(slug);
 
+  // 页面切到后台时暂停本页所有视频：避免看不见还在播
+  useEffect(() => {
+    const onVisibility = () => {
+      if (!document.hidden) return;
+      document.querySelectorAll('.detail-page video').forEach((v) => v.pause());
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  const videos = useMemo(
+    () => (project?.videos || []).filter((v) => v?.src?.trim()),
+    [project],
+  );
+  const hasFilm = videos.length > 0;
+  // 有分段数据的成片进导演席：成片和拆解共用一台播放器
+  const seatFilms = useMemo(() => {
+    const list = videos.map((v) => ({ ...v, acts: directorFor(v.src) }));
+    return list.some((f) => f.acts) ? list : null;
+  }, [videos]);
+  const hasSteps = !!project?.steps?.length;
+  const assetGroups = project?.assetGroups || [];
+  const hasAssets = assetGroups.length > 0;
+
+  // 目录与正文共用显示条件，资产组保留各自的直达锚点
   const sections = useMemo(() => {
     if (!project) return [];
     const arr = [{ id: 'overview', label: '概述' }];
-    if ((project.videos || []).length) arr.push({ id: 'film', label: '成片' });
-    if (project.steps && project.steps.length) arr.push({ id: 'process', label: '制作流程' });
-    (project.assetGroups || []).forEach((g) => arr.push({ id: g.id, label: g.title }));
+    if (hasFilm) arr.push({ id: 'film', label: '成片' });
+    arr.push({ id: 'contribution', label: '我的贡献' });
+    if (hasSteps) arr.push({ id: 'process', label: '制作流程' });
+    if (hasAssets) {
+      arr.push({ id: 'assets', label: '资产' });
+      assetGroups.forEach((g) => arr.push({ id: g.id, label: g.title }));
+    }
     return arr;
-  }, [project]);
+  }, [project, hasFilm, hasSteps, hasAssets, assetGroups]);
 
   if (!project) {
     return (
       <div className="detail-notfound">
         <p>未找到该项目。</p>
-        <a href="#/" className="detail-back-link">← 返回全部作品</a>
+        <a href="#/projects" className="detail-back-link">← 返回全部作品</a>
       </div>
     );
   }
 
-  const hasAssets = (project.assetGroups || []).length > 0;
-  const videos = project.videos || [];
-  const processNum = videos.length ? '02' : '01';
-  const dash = (v) => (v && String(v).trim() ? v : '—');
+  const sectionNumber = (id) => String(sections.findIndex((s) => s.id === id) + 1).padStart(2, '0');
+  const coverDims = project.cover ? dimsOf(project.cover) : {};
 
   return (
     <div className="detail-page">
@@ -80,44 +118,78 @@ export default function ProjectDetail({ slug }) {
             <span>{project.num}</span> · {project.eyebrow}
           </p>
           <h1 className="detail-title">{project.title}</h1>
-          <p className="detail-desc">{project.desc || '项目介绍整理中，稍后补充。'}</p>
 
+          {project.role && (
+            <p className="detail-roleline">
+              <span><i>我的职责</i>{project.role}</span>
+            </p>
+          )}
+
+          {seatFilms ? (
+            <DirectorSeat films={seatFilms} title={project.title} anchors={assetGroups.map((g) => g.id)} />
+          ) : (
+            /* 没有分段数据：沿用封面 + 原生播放器 */
+            project.cover && (
+              <figure className="detail-cover">
+                <img
+                  src={thumb(project.cover)}
+                  alt={`${project.title} 封面`}
+                  width={coverDims.width}
+                  height={coverDims.height}
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </figure>
+            )
+          )}
+        </section>
+
+        {/* 导演席已提供 #film 和播放器，这里只留给没有分段数据的成片 */}
+        {hasFilm && !seatFilms && (
+          <section id="film" className="detail-section">
+            <h2 className="detail-section-title"><span>{sectionNumber('film')}</span>成片视频</h2>
+            <div className="detail-films">
+              {videos.map((v) => (
+                <Film key={v.src} v={v} multi={videos.length > 1} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* 我的贡献 */}
+        <section id="contribution" className="detail-section">
+          <h2 className="detail-section-title"><span>{sectionNumber('contribution')}</span>我的贡献</h2>
+          {project.desc && <p className="detail-desc">{project.desc}</p>}
+          {hasAssets && (
+            <nav className="detail-outputs" aria-label="查看本项目的制作成果">
+              {assetGroups.map((group) => (
+                <a
+                  key={group.id}
+                  href={`#${group.id}`}
+                  onClick={(e) => {
+                    const section = document.getElementById(group.id);
+                    if (!section) return;
+                    e.preventDefault();
+                    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                    section.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+                  }}
+                >{group.title}</a>
+              ))}
+            </nav>
+          )}
           <dl className="detail-facts">
-            <div><dt>年份</dt><dd>{dash(project.year)}</dd></div>
-            <div><dt>角色</dt><dd>{dash(project.role)}</dd></div>
-            <div><dt>工具栈</dt><dd>{project.tools && project.tools.length ? project.tools.join(' / ') : '—'}</dd></div>
+            {project.year && <div><dt>年份</dt><dd>{project.year}</dd></div>}
+            {!!project.tools?.length && <div><dt>工具栈</dt><dd>{project.tools.join(' / ')}</dd></div>}
           </dl>
           <div className="detail-tags">
             {(project.meta || []).map((m, i) => <span key={i}>{m}</span>)}
           </div>
         </section>
 
-        {/* 成片（支持多支；缺素材显示待补占位） */}
-        {videos.length > 0 && (
-          <section id="film" className="detail-section">
-            <h2 className="detail-section-title"><span>01</span>成片视频</h2>
-            <div className="detail-films">
-              {videos.map((v, i) => (
-                v.src ? (
-                  <Film key={i} v={v} multi={videos.length > 1} />
-                ) : (
-                  <div className="detail-film-todo" key={i}>
-                    <div className="detail-film-todo-icon" aria-hidden="true">▶</div>
-                    <div>
-                      <b>{v.label || '成片'}</b>
-                      <span>{v.duration ? `时长 ${v.duration} · ` : ''}成片素材待补（导出 Web 压缩版后接入）</span>
-                    </div>
-                  </div>
-                )
-              ))}
-            </div>
-          </section>
-        )}
-
         {/* 制作流程 */}
-        {project.steps && project.steps.length > 0 && (
+        {hasSteps && (
           <section id="process" className="detail-section">
-            <h2 className="detail-section-title"><span>{processNum}</span>制作流程</h2>
+            <h2 className="detail-section-title"><span>{sectionNumber('process')}</span>制作流程</h2>
             <ol className="detail-steps">
               {project.steps.map((s, i) => (
                 <li className="detail-step" key={i}>
@@ -133,12 +205,10 @@ export default function ProjectDetail({ slug }) {
         )}
 
         {/* 资产分区 */}
-        {hasAssets ? (
-          project.assetGroups.map((g) => <AssetGroup group={g} key={g.id} />)
-        ) : (
-          <section className="detail-section detail-empty-assets">
-            <h2 className="detail-section-title"><span>—</span>角色与场景资产</h2>
-            <p className="detail-empty-note">该项目的角色 / 场景资产图正在整理补充中，敬请期待。</p>
+        {hasAssets && (
+          <section className="detail-assets" id="assets">
+            <h2 className="detail-section-title detail-assets-head"><span>{sectionNumber('assets')}</span>资产</h2>
+            {assetGroups.map((g) => <AssetGroup group={g} key={g.id} />)}
           </section>
         )}
 
@@ -151,7 +221,7 @@ export default function ProjectDetail({ slug }) {
             </a>
           ) : <span className="detail-pager-item is-disabled"><span className="detail-pager-dir">已是第一个</span></span>}
 
-          <a className="detail-pager-all" href="#/">全部作品</a>
+          <a className="detail-pager-all" href="#/projects">全部作品</a>
 
           {next ? (
             <a className="detail-pager-item detail-pager-item--right" href={`#/work/${next.slug}`}>

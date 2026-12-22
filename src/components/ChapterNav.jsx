@@ -125,7 +125,7 @@ export default function ChapterNav({ sections }) {
   return (
     <>
       <header className="detail-nav">
-        <a href="#/" className="detail-nav-back">← 全部作品</a>
+        <a href="#/projects" className="detail-nav-back">← 全部作品</a>
 
         {/* 入口一：胶囊 + 贴自己的小下拉 */}
         <div className="detail-chapter">

@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import useHashRoute, { saveHomeScroll, getSavedHomeScroll } from './hooks/useHashRoute';
+import { useEffect } from 'react';
+import useHashRoute, { saveHomeScroll } from './hooks/useHashRoute';
 import Home from './components/Home';
 import ProjectDetail from './components/ProjectDetail';
 import BackToTop from './components/BackToTop';
@@ -8,7 +8,6 @@ import { profile } from './data/profile';
 
 export default function App() {
   const { route } = useHashRoute();
-  const prevName = useRef(route.name);
 
   // 初始化：禁用浏览器自动滚动恢复；点击作品卡片的瞬间先记录首页滚动位置
   // （此时详情页还未挂载，不会被新页面高度钳位）
@@ -26,22 +25,12 @@ export default function App() {
   // 路由切换：滚动位置记忆 / 详情回顶 / 标签标题同步
   useEffect(() => {
     if (route.name === 'work') window.scrollTo({ top: 0, left: 0 });
-    // 从详情页返回首页：恢复到之前所在的滚动位置
-    if (prevName.current === 'work' && route.name === 'home') {
-      const y = getSavedHomeScroll();
-      requestAnimationFrame(() => {
-        window.scrollTo(0, y);
-        setTimeout(() => window.scrollTo(0, y), 250);
-        setTimeout(() => window.scrollTo(0, y), 600);
-      });
-    }
+    // 回到首页的滚动恢复只由 Home 负责，这里不再延时覆盖位置
 
     const proj = route.slug ? getProjectBySlug(route.slug) : null;
     document.title = proj
       ? `${proj.title} · ${profile.name}作品集`
       : `${profile.name} · AI视频设计师作品集`;
-
-    prevName.current = route.name;
   }, [route]);
 
   // 媒体防下载：拦截图片/视频上的右键菜单，禁止图片拖拽

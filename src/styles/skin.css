@@ -708,3 +708,227 @@ a.chip:hover { border-color: var(--accent); color: var(--accent); }
 }
 .hud-drawer-link { min-height: 46px; display: flex; align-items: center; }
 
+
+/* =====================================================================
+   导演席：一台播放器、两种看法（成片 / 分段拆解）
+   ===================================================================== */
+/* ---------- 详情页：标题下的职责 / 交付 ---------- */
+.detail-roleline {
+  display: flex; flex-wrap: wrap; gap: 10px 28px;
+  margin: 0 0 20px; font-size: 14px; color: var(--text);
+}
+.detail-roleline span { display: inline-flex; align-items: baseline; gap: 10px; }
+.detail-roleline i {
+  font-style: normal; font-family: var(--font-mono); font-size: 11px;
+  letter-spacing: .1em; color: var(--faint);
+  padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px;
+}
+
+/* ---------- 导演席：一台播放器、分段实帧、逐段说明 ---------- */
+.director-seat {
+  margin: 24px 0 26px; padding: clamp(16px, 2.4vw, 26px);
+  border: 1px solid rgba(167,139,250,.24); border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(22,28,15,.88), rgba(10,12,8,.72));
+  scroll-margin-top: 76px;
+}
+.ds-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.ds-head-id { display: inline-flex; align-items: baseline; gap: 14px; }
+.ds-eyebrow {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em; color: var(--accent-soft);
+}
+.ds-count { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ds-count i { font-style: normal; margin: 0 3px; color: var(--faint); }
+.ds-modes { display: inline-flex; gap: 6px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: rgba(11,10,20,.6); }
+.ds-modes button {
+  padding: 8px 16px; border-radius: 999px; font-size: 13px; color: var(--muted);
+  transition: background .2s ease, color .2s ease, transform .12s ease;
+}
+.ds-modes button:hover { color: var(--text); }
+.ds-modes button:active { transform: scale(.96); }
+.ds-modes button.is-active { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+.ds-stage {
+  position: relative; aspect-ratio: 16/9;
+  border-radius: var(--radius); overflow: hidden;
+  border: 1px solid var(--line); background: #07060f;
+}
+.ds-video { display: block; width: 100%; height: 100%; object-fit: contain; background: #07060f; }
+.ds-still {
+  position: absolute; inset: 0; z-index: 1;
+  width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+}
+.ds-play {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 2;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 26px; border-radius: 999px;
+  background: var(--accent); color: var(--on-accent);
+  font-size: 15px; font-weight: 600;
+  box-shadow: 0 12px 40px rgba(0,0,0,.55);
+  transition: transform .12s ease, filter .2s ease;
+}
+.ds-play:hover { filter: brightness(1.06); }
+.ds-play:active { transform: translate(-50%,-50%) scale(.96); }
+.ds-play span { font-size: 12px; }
+.ds-fail {
+  position: absolute; inset: 0; z-index: 3;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: rgba(7,6,15,.88); text-align: center; padding: 20px;
+}
+.ds-fail img { width: min(420px, 70%); border-radius: 10px; opacity: .75; }
+.ds-fail p { font-size: 14px; color: var(--muted); }
+.ds-fail button {
+  padding: 8px 18px; border-radius: 999px; border: 1px solid var(--line-hover); color: var(--accent);
+  font-size: 13px;
+}
+
+.ds-tabs { display: grid; grid-template-columns: repeat(var(--ds-n, 3), minmax(0,1fr)); gap: 10px; margin-top: 18px; }
+.ds-tabs button {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  padding: 13px 16px; text-align: left; border-radius: var(--radius-sm);
+  border: 1px solid var(--line); background: rgba(20,17,38,.6); color: var(--muted);
+  transition: border-color .2s ease, background .2s ease,
+              color .2s ease, transform .12s ease;
+}
+.ds-tabs button:hover { border-color: rgba(167,139,250,.4); color: var(--text); }
+.ds-tabs button:active { transform: scale(.985); }
+.ds-tabs button.is-active { border-color: var(--accent); background: rgba(167,139,250,.10); color: var(--text); }
+.ds-tab-num { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+.ds-tab-label { font-size: 15px; font-weight: 600; }
+.ds-tab-en { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; color: var(--faint); }
+
+.ds-panel { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.ds-headline { font-size: clamp(18px, 2.2vw, 25px); font-weight: 700; margin: 0 0 18px; line-height: 1.45; }
+.ds-notes { display: grid; grid-template-columns: repeat(var(--ds-n, 3), minmax(0,1fr)); gap: 18px 28px; }
+.ds-notes dt {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em;
+  color: var(--faint); margin-bottom: 8px;
+}
+.ds-notes dd { margin: 0; font-size: 14px; line-height: 1.8; color: var(--muted); }
+.ds-frames { display: flex; gap: 10px; overflow-x: auto; margin-top: 22px; padding-bottom: 6px; }
+.ds-frames figure { flex: 0 0 auto; width: clamp(160px, 20vw, 230px); }
+.ds-frames img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.ds-frames figcaption {
+  margin-top: 6px; font-family: var(--font-mono); font-size: 10.5px; color: var(--faint);
+}
+.ds-next {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 18px;
+  padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line-hover);
+  color: var(--accent-soft); font-size: 13.5px;
+  transition: background .2s ease, border-color .2s ease;
+}
+.ds-next:hover { background: rgba(167,139,250,.08); border-color: var(--accent); }
+
+
+/* ---------- 窄屏：导演席控件收紧，首页布局沿用原有规则 ---------- */
+@media (max-width: 700px) {
+  .ds-head { align-items: flex-start; }
+  .ds-modes { width: 100%; }
+  .ds-modes button { flex: 1; text-align: center; padding: 9px 8px; font-size: 12.5px; }
+  .ds-tabs { gap: 6px; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+  .ds-tabs button { padding: 10px 9px; gap: 5px; }
+  .ds-tab-label { font-size: 13px; }
+  .ds-tab-en { display: none; }
+  .ds-notes { grid-template-columns: 1fr; gap: 14px; }
+  .ds-play { padding: 11px 20px; font-size: 13.5px; }
+  .detail-roleline { gap: 8px; font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-modes button, .ds-tabs button, .ds-play, .ds-next, .ds-still { transition: none; }
+  .ds-tabs button:active, .ds-play:active { transform: none; }
+  .ds-play:active { transform: translate(-50%,-50%); }
+}
+
+/* 详情标题使用同一英文标记，不与交互控件争抢视觉层级。 */
+.detail-seg-en {
+  font: 400 12px var(--font-mono); letter-spacing: .06em;
+  color: var(--muted); margin-left: auto;
+}
+.detail-roleline i { flex: none; }
+.detail-roleline span, .detail-facts dd { min-width: 0; overflow-wrap: anywhere; }
+.detail-roleline i, .detail-facts dt, .ds-notes dt, .ds-frames figcaption {
+  font-size: 12px; color: var(--muted);
+}
+.detail-outputs { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 20px; }
+.detail-outputs a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--accent-soft); font-size: 14px; text-decoration: underline;
+  text-underline-offset: 5px; text-decoration-color: var(--line-hover);
+}
+.detail-outputs a:hover { text-decoration-color: currentColor; }
+.director-seat button { min-height: 44px; }
+.ds-tabs button.is-active { box-shadow: inset 0 -3px currentColor; }
+.ds-stage:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ds-frames:focus-visible { outline-offset: 2px; }
+.ds-play { white-space: nowrap; }
+.ds-stage .ds-play--act {
+  left: 12px; top: 12px; transform: none; padding: 8px 14px;
+  font-size: 13px; color: var(--text); background: var(--bg); border: 1px solid var(--line-hover);
+}
+.ds-stage .ds-play--act:active { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .director-seat .ds-modes button:active { transform: none; }
+  .detail-page .asset-cell, .detail-page .asset-cell img { transition: none; }
+  .detail-page .asset-cell:hover, .detail-page .asset-cell:hover img { transform: none; }
+}
+.detail-assets { margin-bottom: 64px; scroll-margin-top: 76px; }
+.detail-assets-head {
+  display: flex; align-items: baseline; gap: 14px;
+  margin: 0 0 26px; padding-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(20px, 2.4vw, 28px); font-weight: 700;
+}
+.detail-assets-head span { font-family: var(--font-mono); font-size: 14px; color: var(--accent-soft); }
+.detail-assets-head i {
+  font: 400 12px var(--font-mono); letter-spacing: .06em;
+  color: var(--muted); margin-left: auto;
+}
+.detail-assets-head::before {
+  content: ""; width: 5px; height: 24px; border-radius: 3px;
+  background: var(--accent); box-shadow: 0 0 14px var(--accent-glow-strong); flex-shrink: 0;
+  align-self: center;
+}
+.detail-hero { scroll-margin-top: 76px; }
+.detail-assets .asset-group-head h3 { min-width: 0; overflow-wrap: anywhere; }
+.detail-assets .asset-group-count { flex: none; }
+@media (max-width: 560px) {
+  .detail-seg-en, .detail-assets-head i { display: none; }
+  .detail-assets-head { gap: 10px; }
+  .detail-assets .asset-group-head { flex-wrap: wrap; gap: 8px; }
+  .detail-assets .asset-group-head h3 { flex-basis: 100%; order: 1; }
+  .detail-assets .asset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .detail-outputs { gap: 4px 16px; }
+  .ds-fail img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .25; z-index: -1; }
+  .ds-fail { padding: 8px; gap: 4px; }
+  .ds-stage .ds-play--act { top: 6px; left: 6px; padding: 6px 10px; }
+  .ds-fail p { color: var(--text); }
+}
+
+/* ---------- 导演席通用化：多支成片切换、竖屏成片、四到五段 ---------- */
+.ds-films { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.ds-films button {
+  display: inline-flex; align-items: baseline; gap: 10px;
+  padding: 8px 16px; border-radius: 999px; font-size: 13.5px;
+  border: 1px solid var(--line); color: var(--muted);
+  transition: border-color .2s ease, color .2s ease;
+}
+.ds-films button span { font: 400 12px var(--font-mono); color: var(--faint); }
+.ds-films button:hover { color: var(--text); border-color: var(--line-hover); }
+.ds-films button.is-active { color: var(--text); border-color: var(--accent); background: rgba(167,139,250,.10); font-weight: 600; }
+.ds-stage.is-portrait { aspect-ratio: 9/16; width: min(100%, 340px); margin: 0 auto; }
+.ds-frames.is-portrait figure { width: clamp(92px, 11vw, 128px); }
+.ds-notes dd { max-width: 46em; }
+@media (prefers-reduced-motion: reduce) { .ds-films button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ds-films button { transition: none; } }
+/* ---------- 详情首屏封面（没有分段数据的项目）：与索引卡同一张图 ---------- */
+.detail-cover {
+  position: relative; margin: 24px 0 22px;
+  border-radius: var(--radius); overflow: hidden;
+  border: 1px solid var(--line); background: var(--bg-2);
+  aspect-ratio: 16/9; max-height: 54vh;
+}
+.detail-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center 44%; }
+@media (max-width: 560px) { .detail-cover { margin: 20px 0 18px; } }
