@@ -874,8 +874,9 @@ a.chip:hover { border-color: var(--accent); color: var(--accent); }
   .detail-page .asset-cell, .detail-page .asset-cell img { transition: none; }
   .detail-page .asset-cell:hover, .detail-page .asset-cell:hover img { transform: none; }
 }
-.detail-assets { margin-bottom: 64px; scroll-margin-top: 76px; }
+.detail-assets { margin-bottom: 64px; }
 .detail-assets-head {
+  scroll-margin-top: 76px;
   display: flex; align-items: baseline; gap: 14px;
   margin: 0 0 26px; padding-bottom: 15px;
   border-bottom: 1px solid var(--line);

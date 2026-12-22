@@ -125,24 +125,26 @@ export default function ProjectDetail({ slug }) {
             </p>
           )}
 
-          {seatFilms ? (
-            <DirectorSeat films={seatFilms} title={project.title} anchors={assetGroups.map((g) => g.id)} />
-          ) : (
-            /* 没有分段数据：沿用封面 + 原生播放器 */
-            project.cover && (
-              <figure className="detail-cover">
-                <img
-                  src={thumb(project.cover)}
-                  alt={`${project.title} 封面`}
-                  width={coverDims.width}
-                  height={coverDims.height}
-                  fetchpriority="high"
-                  decoding="async"
-                />
-              </figure>
-            )
+          {!seatFilms && project.cover && (
+            <figure className="detail-cover">
+              <img
+                src={thumb(project.cover)}
+                alt={`${project.title} 封面`}
+                width={coverDims.width}
+                height={coverDims.height}
+                fetchpriority="high"
+                decoding="async"
+              />
+            </figure>
           )}
         </section>
+
+        {/* 导演席独立成段，避免与概述嵌套导致章节进度错乱 */}
+        {seatFilms && (
+          <section id="film" className="detail-section">
+            <DirectorSeat films={seatFilms} title={project.title} anchors={assetGroups.map((g) => g.id)} />
+          </section>
+        )}
 
         {/* 导演席已提供 #film 和播放器，这里只留给没有分段数据的成片 */}
         {hasFilm && !seatFilms && (
@@ -204,12 +206,12 @@ export default function ProjectDetail({ slug }) {
           </section>
         )}
 
-        {/* 资产分区 */}
+        {/* 资产分区：标题锚点与各资产组平级，避免嵌套影响章节进度 */}
         {hasAssets && (
-          <section className="detail-assets" id="assets">
-            <h2 className="detail-section-title detail-assets-head"><span>{sectionNumber('assets')}</span>资产</h2>
+          <div className="detail-assets">
+            <h2 className="detail-section-title detail-assets-head" id="assets"><span>{sectionNumber('assets')}</span>资产</h2>
             {assetGroups.map((g) => <AssetGroup group={g} key={g.id} />)}
-          </section>
+          </div>
         )}
 
         {/* 上一 / 下一 */}

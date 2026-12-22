@@ -38,16 +38,24 @@ export default function ChapterNav({ sections }) {
          所以到底就整体置满，并把当前章节锁到末节 */
       const maxScroll = document.documentElement.scrollHeight - vh;
       const atEnd = maxScroll > 0 && window.scrollY >= maxScroll - 2;
+      const tops = sections.map((s) => {
+        const el = document.getElementById(s.id);
+        return el ? el.getBoundingClientRect().top + window.scrollY : null;
+      });
+      const pageBottom = document.documentElement.scrollHeight;
       let cur = sections[0]?.id || '';
       sections.forEach((s, i) => {
-        const el = document.getElementById(s.id);
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const top = rect.top + window.scrollY;
-        const h = rect.height || 1;
-        const p = atEnd ? 1 : Math.min(1, Math.max(0, (line - top) / h));
+        const top = tops[i];
         const seg = segRefs.current[i];
-        if (seg) seg.style.transform = `scaleX(${p.toFixed(4)})`;
+        if (top == null || !seg) return;
+        // 进度区间取本章顶部到下一章顶部，避免章节自身高度（含嵌套/懒加载图）把进度算乱
+        let nextTop = pageBottom;
+        for (let j = i + 1; j < tops.length; j += 1) {
+          if (tops[j] != null && tops[j] > top) { nextTop = tops[j]; break; }
+        }
+        const span = Math.max(1, nextTop - top);
+        const p = atEnd ? 1 : Math.min(1, Math.max(0, (line - top) / span));
+        seg.style.transform = `scaleX(${p.toFixed(4)})`;
         if (atEnd || p > 0.015) cur = s.id;
       });
       setActive((prev) => (prev === cur ? prev : cur));
